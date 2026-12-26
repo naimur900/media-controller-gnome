@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-/* extension.js: the panel indicator (track text and transport buttons) and its
- * menu, which holds the now-playing card. */
+/* extension.js: the panel indicator (track text, spectrum and transport
+ * buttons) and its menu, which holds the now-playing card. */
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -19,6 +19,8 @@ import {MediaCard} from './mediaCard.js';
 import {MprisManager} from './mpris.js';
 import {PlayerVolume, scrollSteps} from './playerVolume.js';
 import {ScrollingLabel} from './scrollingLabel.js';
+import {SpectrumBars} from './spectrumBars.js';
+import {SpectrumTap} from './spectrumTap.js';
 import {ShellMediaControls} from './shellMediaControls.js';
 import {SoundOutputs} from './soundOutputs.js';
 import {UpdateNotice} from './updateNotice.js';
@@ -57,6 +59,7 @@ const PANEL_KEYS = [
     'scroll-text',
     'scroll-speed',
     'scroll-direction',
+    'show-spectrum',
     'hide-when-inactive',
     'controls-on-left',
     'scroll-to-change-volume',
@@ -69,6 +72,7 @@ class MediaIndicator extends PanelMenu.Button {
 
         this._settings = settings;
         this._manager = manager;
+        this._soundOutputs = soundOutputs;
         this._volume = new PlayerVolume(soundOutputs.mixer);
         this._orderApplied = null;
         /* Whether the card wears its album-art backdrop. */
@@ -88,6 +92,7 @@ class MediaIndicator extends PanelMenu.Button {
 
         this._buildTextBox();
         this._buildControls();
+        this._buildSpectrum();
 
         this._card = new MediaCard(artCache, lyricsSource, soundOutputs, settings);
         this._card.connectObject(
@@ -202,6 +207,7 @@ class MediaIndicator extends PanelMenu.Button {
             scrollText: settings.get_boolean('scroll-text'),
             scrollSpeed: settings.get_int('scroll-speed'),
             scrollRightToLeft: settings.get_string('scroll-direction') === 'right-to-left',
+            showSpectrum: settings.get_boolean('show-spectrum'),
             hideWhenInactive: settings.get_boolean('hide-when-inactive'),
             controlsOnLeft: settings.get_boolean('controls-on-left'),
             scrollVolume: settings.get_boolean('scroll-to-change-volume'),
@@ -320,6 +326,32 @@ class MediaIndicator extends PanelMenu.Button {
         this._box.add_child(this._controlsBox);
     }
 
+    _buildSpectrum() {
+        this._spectrum = new SpectrumBars();
+        this._spectrumTap = new SpectrumTap(levels => this._spectrum.setLevels(levels));
+        this._box.add_child(this._spectrum);
+
+        this._soundOutputs.connectObject('changed',
+            () => this._syncSpectrum(this._manager.activePlayer), this);
+        this._soundOutputs.mixer.connectObject('default-sink-changed',
+            () => this._syncSpectrum(this._manager.activePlayer), this);
+        St.Settings.get().connectObject('notify::enable-animations',
+            () => this.sync(), this);
+        this.connect('destroy', () => this._spectrumTap.destroy());
+    }
+
+    /* Shown beside the track while a player is on screen. The tap runs only
+     * while that player is playing; paused bars sit flat. */
+    _syncSpectrum(player) {
+        const show = this._prefs.showSpectrum && !!player;
+        this._spectrum.visible = show;
+        const run = show && player.isPlaying && St.Settings.get().enable_animations;
+        this._spectrumTap.setSinkName(this._soundOutputs.sinkName);
+        this._spectrumTap.setActive(run);
+        if (!run)
+            this._spectrum.flatten();
+    }
+
     _skip(direction) {
         this._manager.activePlayer?.seek(seekOffset(this._settings, direction));
     }
@@ -374,6 +406,7 @@ class MediaIndicator extends PanelMenu.Button {
         /* Only players whose proxy has landed, with media loaded, can be
          * controlled. */
         this._card.setPlayers(this._manager.controllablePlayers, player);
+        this._syncSpectrum(player);
 
         if (!player) {
             /* Cleared first, so no scroll is left pending on a hidden label. */
@@ -446,14 +479,24 @@ class MediaIndicator extends PanelMenu.Button {
         actor.opacity = sensitive ? 255 : 100;
     }
 
-    /* set_child_at_index() queues a relayout even when nothing moves. */
+    /* set_child_at_index() queues a relayout even when nothing moves. The
+     * bars stay between the text and the buttons, whichever side the
+     * buttons are on. */
     _applyOrder() {
         const controlsFirst = this._prefs.controlsOnLeft;
         if (controlsFirst === this._orderApplied)
             return;
 
         this._orderApplied = controlsFirst;
-        this._box.set_child_at_index(this._controlsBox, controlsFirst ? 0 : 1);
+        if (controlsFirst) {
+            this._box.set_child_at_index(this._controlsBox, 0);
+            this._box.set_child_at_index(this._spectrum, 1);
+            this._box.set_child_at_index(this._textBox, 2);
+        } else {
+            this._box.set_child_at_index(this._textBox, 0);
+            this._box.set_child_at_index(this._spectrum, 1);
+            this._box.set_child_at_index(this._controlsBox, 2);
+        }
     }
 
     /* No destroy() override: every connection above is owned by `this`, so the

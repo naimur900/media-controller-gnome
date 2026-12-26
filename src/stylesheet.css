@@ -49,6 +49,19 @@
   background-color: rgba(127, 127, 127, 0.35);
 }
 
+/* Fixed height, matching BAR_MAX in spectrum.js, so the bars grow inside the
+ * row and the panel never resizes with the music. */
+.mc-spectrum {
+  height: 16px;
+  spacing: 2px;
+}
+
+.mc-spectrum-bar {
+  width: 3px;
+  border-radius: 2px;
+  background-color: -st-accent-color;
+}
+
 /* ---------- Card container ---------- */
 
 /* The background is !important because extensions that restyle every panel

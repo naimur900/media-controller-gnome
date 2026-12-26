@@ -84,6 +84,12 @@
       <summary>Show the artist in the panel</summary>
     </key>
 
+    <key name="show-spectrum" type="b">
+      <default>true</default>
+      <summary>Show a spectrum in the panel</summary>
+      <description>Bars beside the track text that follow the music coming out of the speakers, while the player on screen is playing. They sit flat while it is paused.</description>
+    </key>
+
     <key name="panel-text-width" type="i">
       <default>300</default>
       <range min="60" max="600"/>

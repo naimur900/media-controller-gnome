@@ -170,6 +170,15 @@ export default class MediaControlsPreferences extends ExtensionPreferences {
             60, 600, 10));
         page.add(text);
 
+        const spectrum = new Adw.PreferencesGroup({
+            title: _('Spectrum'),
+            description: _('Bars in the top bar that follow the music.'),
+        });
+        spectrum.add(this._switchRow(settings, 'show-spectrum',
+            _('Show the spectrum'),
+            _('While the player on screen is playing, bars beside the track follow what is coming out of the speakers. They sit flat while it is paused.')));
+        page.add(spectrum);
+
         const scrolling = new Adw.PreferencesGroup({
             title: _('Scrolling text'),
             description: _('What happens when the track text is wider than the reserved width.'),
