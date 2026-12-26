@@ -84,6 +84,10 @@ Rhythmbox, mpv, and so on.
 
 - **Panel indicator** showing the player icon, track title and artist, in a
   fixed-width slot so it does not resize as tracks change.
+- **Spectrum** in the panel, on by default: ten bars beside the track that
+  follow the music coming out of the speakers, so the beat shows while the
+  player on screen is playing. They sit flat while it is paused. The Panel
+  page can turn them off.
 - **Scrolling text**, on by default: text too wide for that slot scrolls past it
   carousel-style instead of being ellipsized, once for each new track.
 - **Playback controls** in the panel: previous, skip backward, play/pause, skip
@@ -220,6 +224,7 @@ in on Wayland, because the shell caches ES modules for the life of the process.
 | `controls-on-left`                                | off             | Put the buttons before the text                         |
 | `hide-when-inactive`                              | on              | Hide the indicator when no player is running            |
 | `scroll-to-change-volume`                         | on              | Scroll over the indicator to turn the player up or down |
+| `show-spectrum`                                   | on              | Bars beside the track that follow the speakers while the player is playing |
 | `hide-shell-media-controls`                       | on              | Hide GNOME's own media controls in the notification list |
 | `card-show-art`                                   | on              | Album art in the card                                   |
 | `card-art-size`                                   | `large`         | `small`, `medium` or `large`: 80, 104 or 136 pixels     |
@@ -252,6 +257,9 @@ in on Wayland, because the shell caches ES modules for the life of the process.
 | [src/shellMediaControls.js](src/shellMediaControls.js) | Hides GNOME's own media controls in the notification list |
 | [src/lyrics.js](src/lyrics.js)                 | Finds lyrics and parses LRC                 |
 | [src/scrollingLabel.js](src/scrollingLabel.js) | The fixed-width panel label and its marquee |
+| [src/spectrum.js](src/spectrum.js)             | Frequency bands for the panel bars          |
+| [src/spectrumBars.js](src/spectrumBars.js)     | The bars in the top panel                   |
+| [src/spectrumTap.js](src/spectrumTap.js)       | Listens to the speaker output while a player is playing |
 | [src/mpris.js](src/mpris.js)                   | MPRIS2 D-Bus client and player tracking     |
 | [src/playerIcons.js](src/playerIcons.js)       | Matches a player to its app: icon, name, kind |
 | [src/artCache.js](src/artCache.js)             | Resolves and caches album art               |

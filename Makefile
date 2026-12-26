@@ -7,6 +7,7 @@ ZIP     = $(UUID).shell-extension.zip
 SHEXLI_VENV = .shexli-venv
 SOURCES = $(SRC)/extension.js $(SRC)/prefs.js $(SRC)/mpris.js $(SRC)/mediaCard.js \
           $(SRC)/artCache.js $(SRC)/backdrop.js $(SRC)/playerIcons.js $(SRC)/scrollingLabel.js \
+          $(SRC)/spectrum.js $(SRC)/spectrumBars.js $(SRC)/spectrumTap.js \
           $(SRC)/transport.js $(SRC)/paths.js $(SRC)/equalizer.js \
           $(SRC)/compat.js $(SRC)/lyrics.js $(SRC)/lyricsPanel.js \
           $(SRC)/cardList.js $(SRC)/playerList.js $(SRC)/outputList.js \
@@ -78,6 +79,9 @@ pack: schemas
 		--extra-source=backdrop.js \
 		--extra-source=playerIcons.js \
 		--extra-source=scrollingLabel.js \
+		--extra-source=spectrum.js \
+		--extra-source=spectrumBars.js \
+		--extra-source=spectrumTap.js \
 		--extra-source=transport.js \
 		--extra-source=paths.js \
 		--extra-source=equalizer.js \

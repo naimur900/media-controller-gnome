@@ -65,6 +65,13 @@ export const SoundOutputs = GObject.registerClass({
         return this._outputs.get(this._activeId) ?? null;
     }
 
+    /* PulseAudio name of the default output, or null until the mixer knows
+     * it. The panel spectrum listens to `<name>.monitor`, never a microphone. */
+    get sinkName() {
+        const name = this._control?.get_default_sink()?.get_name();
+        return name || null;
+    }
+
     /* The mixer answers with 'active-output-update' once the sound server
      * has switched; switching to an output on another card profile changes
      * the profile too. */
